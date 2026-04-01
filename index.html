@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ArchPynux — Hardened by Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #060608;
+      --bg2:       #0d0d12;
+      --green:     #39ff6e;
+      --green-dim: #1a7a35;
+      --cyan:      #00e5ff;
+      --red:       #ff3860;
+      --text:      #c8d0c8;
+      --muted:     #4a5a4a;
+      --border:    #1a2a1a;
+      --glow:      0 0 12px #39ff6e66, 0 0 30px #39ff6e22;
+      --glow-cyan: 0 0 12px #00e5ff66;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 15px;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* ── SCANLINE OVERLAY ── */
+    body::before {
+      content: '';
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+    }
+
+    /* ── GRID BACKGROUND ── */
+    body::after {
+      content: '';
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(57,255,110,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57,255,110,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 48px;
+      background: rgba(6,6,8,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: var(--green);
+      text-shadow: var(--glow);
+      letter-spacing: 0.12em;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+
+    .nav-links a:hover { color: var(--green); text-shadow: var(--glow); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 60px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--green);
+      border: 1px solid var(--green-dim);
+      border-radius: 2px;
+      padding: 4px 14px;
+      margin-bottom: 32px;
+      animation: fadeUp .6s ease both;
+    }
+
+    .hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(3rem, 10vw, 7rem);
+      line-height: 1;
+      letter-spacing: -0.01em;
+      color: #fff;
+      text-shadow: 0 0 40px rgba(57,255,110,0.3), 0 0 80px rgba(57,255,110,0.1);
+      animation: fadeUp .7s ease .1s both;
+      margin-bottom: 12px;
+    }
+
+    .hero-title span { color: var(--green); }
+
+    .hero-sub {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.85rem, 2vw, 1.1rem);
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 20px;
+      animation: fadeUp .7s ease .2s both;
+    }
+
+    /* Typing cursor */
+    .typing-line {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--green);
+      text-shadow: var(--glow);
+      margin-bottom: 48px;
+      min-height: 1.4em;
+      animation: fadeUp .7s ease .3s both;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1em;
+      background: var(--green);
+      vertical-align: text-bottom;
+      animation: blink .8s step-end infinite;
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp .8s ease .4s both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 14px 32px;
+      border-radius: 2px;
+      transition: all .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #000;
+      font-weight: 600;
+      border: 1px solid var(--green);
+      box-shadow: var(--glow);
+    }
+
+    .btn-primary:hover {
+      background: transparent;
+      color: var(--green);
+      box-shadow: var(--glow), inset 0 0 20px rgba(57,255,110,0.1);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+    }
+
+    .btn-outline:hover {
+      background: rgba(0,229,255,0.07);
+      box-shadow: var(--glow-cyan);
+    }
+
+    /* ── SECTION BASE ── */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 96px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .section-divider {
+      width: 48px;
+      height: 2px;
+      background: var(--green);
+      margin-bottom: 48px;
+      box-shadow: var(--glow);
+    }
+
+    /* ── ABOUT ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .about-text p {
+      color: var(--text);
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+    }
+
+    .about-text p em {
+      color: var(--green);
+      font-style: normal;
+    }
+
+    .terminal-box {
+      background: #0a0f0a;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .terminal-bar {
+      background: #111611;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff3860; }
+    .dot-y { background: #ffdd57; }
+    .dot-g { background: #39ff6e; }
+    .terminal-title { margin-left: 8px; color: var(--muted); font-size: 0.7rem; }
+
+    .terminal-body { padding: 20px; line-height: 2; }
+    .t-green { color: var(--green); }
+    .t-cyan  { color: var(--cyan); }
+    .t-dim   { color: var(--muted); }
+    .t-white { color: #fff; }
+
+    /* ── FEATURES ── */
+    .features-wrap { position: relative; z-index: 1; background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .feature-card {
+      background: var(--bg2);
+      padding: 40px 32px;
+      transition: background .2s;
+    }
+
+    .feature-card:hover { background: #0f160f; }
+
+    .feature-icon {
+      font-size: 1.6rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .feature-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      color: var(--green);
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .feature-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    /* ── SPECS ── */
+    .specs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    .specs-table tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+
+    .specs-table tr:hover { background: rgba(57,255,110,0.03); }
+
+    .specs-table td {
+      padding: 14px 16px;
+    }
+
+    .specs-table td:first-child {
+      color: var(--muted);
+      width: 38%;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .specs-table td:last-child { color: var(--text); }
+
+    .badge-green {
+      display: inline-block;
+      background: rgba(57,255,110,0.1);
+      color: var(--green);
+      border: 1px solid var(--green-dim);
+      padding: 2px 10px;
+      border-radius: 2px;
+      font-size: 0.72rem;
+    }
+
+    /* ── DOWNLOAD ── */
+    .download-wrap {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 80px 24px;
+      background: linear-gradient(180deg, var(--bg) 0%, #030a05 50%, var(--bg) 100%);
+      border-top: 1px solid var(--border);
+    }
+
+    .download-card {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #0a0f0a;
+      border: 1px solid var(--green-dim);
+      border-radius: 4px;
+      padding: 48px 40px;
+      box-shadow: 0 0 60px rgba(57,255,110,0.06);
+    }
+
+    .download-card h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .download-card p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 32px;
+    }
+
+    .download-btns {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* ── CONTACT ── */
+    .contact-wrap {
+      position: relative;
+      z-index: 1;
+      padding: 80px 24px;
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .contact-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 32px;
+      background: #0a0f0a;
+      border: 1px solid var(--border);
+      padding: 18px 32px;
+      border-radius: 4px;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .contact-icon { font-size: 1.2rem; }
+    .contact-number { color: var(--cyan); font-size: 1rem; letter-spacing: 0.1em; }
+    .contact-hint { font-size: 0.7rem; color: var(--muted); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 28px 24px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    footer span { color: var(--green); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { gap: 16px; }
+      .about-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: clamp(2.4rem, 14vw, 4rem); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">ARCHPYNUX</a>
+    <ul class="nav-links">
+      <li><a href="#about">Proyecto</a></li>
+      <li><a href="#features">Características</a></li>
+      <li><a href="#specs">Specs</a></li>
+      <li><a href="#download">Descargar</a></li>
+      <li><a href="#contact">Contacto</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">Security-Hardened Linux Distribution</div>
+    <h1 class="hero-title">Arch<span>Pynux</span></h1>
+    <p class="hero-sub">Built for those who take security seriously.</p>
+    <div class="typing-line" id="typing-line"><span class="cursor"></span></div>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://github.com/UnixPython/ArchPynux" target="_blank">
+        [Download]
+      </a>
+      <a class="btn btn-outline" href="https://github.com/UnixPython/ArchPynux/wiki" target="_blank">
+        Manual
+      </a>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="reveal">
+      <p class="section-label">// 01 - El proyecto</p>
+      <h2 class="section-title">Que es ArchPynux?</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <p>
+          <em>ArchPynux</em> es una distribución de Arch Linux construida desde cero con un enfoque en
+          <em>seguridad real y usable</em>. No es solo Arch con un wallpaper diferente —
+          cada capa del sistema ha sido endurecida deliberadamente.
+        </p>
+        <p>
+          Utiliza el kernel <em>linux-hardened</em>, AppArmor con <em>162 perfiles en modo enforce</em>,
+          sysctl hardening multi-archivo, nftables, auditd, fail2ban, AIDE, rkhunter,
+          chkrootkit, ClamAV y OpenSCAP. Lynis score: <em>~79</em>.
+        </p>
+        <p>
+          Filosofía: <em>seguro por defecto, no roto por defecto.</em>
+          Diseñado para correr TTY-only en hardware real, con un consumo idle de ~430MB de RAM.
+        </p>
+      </div>
+      <div class="terminal-box">
+        <div class="terminal-bar">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <span class="terminal-title">archpynux ~ $</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-dim">$</span> <span class="t-green">lynis audit system</span></div>
+          <div><span class="t-dim">  Hardening index: </span><span class="t-white">79 / 100</span></div>
+          <div>&nbsp;</div>
+          <div><span class="t-dim">$</span> <span class="t-green">aa-status | grep enforce</span></div>
+          <div><span class="t-dim">  162 profiles in enforce mode</span></div>
+          <div>&nbsp;</div>
+          <div><span class="t-dim">$</span> <span class="t-green">free -h</span></div>
+          <div><span class="t-dim">  Mem used: </span><span class="t-cyan">~430 MB</span><span class="t-dim"> idle</span></div>
+          <div>&nbsp;</div>
+          <div><span class="t-dim">$</span> <span class="t-green">uname -r</span></div>
+          <div><span class="t-dim">  linux-hardened [OK]</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <div class="features-wrap" id="features">
+    <section style="padding: 0; max-width: 100%;">
+      <div style="max-width:1100px; margin:0 auto; padding: 80px 24px 48px;">
+        <p class="section-label reveal">// 02 - Caracteristicas</p>
+        <h2 class="section-title reveal">Hardened by design.</h2>
+        <div class="section-divider reveal"></div>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <span class="feature-icon">[01]</span>
+          <div class="feature-name">Kernel Hardening</div>
+          <p class="feature-desc">linux-hardened con parametros GRUB: slab_nomerge, init_on_alloc=1, lockdown=confidentiality, LSM stack completo.</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-icon">[02]</span>
+          <div class="feature-name">AppArmor</div>
+          <p class="feature-desc">162 perfiles en enforce mode. Confinamiento real de aplicaciones por defecto, sin configuracion manual extra.</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-icon">[03]</span>
+          <div class="feature-name">Firewall nftables</div>
+          <p class="feature-desc">Reglas nftables estrictas de red. Trafico controlado en capas. Integrado con fail2ban para bloqueo automatico.</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-icon">[04]</span>
+          <div class="feature-name">Integridad del sistema</div>
+          <p class="feature-desc">AIDE + rkhunter + chkrootkit + ClamAV. Deteccion de rootkits, malware y cambios no autorizados en el sistema de archivos.</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-icon">[05]</span>
+          <div class="feature-name">Auditoria continua</div>
+          <p class="feature-desc">auditd activo + OpenSCAP para compliance. Lynis score ~79. Cada accion del sistema queda registrada y analizable.</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-icon">[06]</span>
+          <div class="feature-name">Ligero y rapido</div>
+          <p class="feature-desc">TTY-only. ~430MB RAM idle. Funciona en hardware limitado (Pentium Dual-Core). Sin overhead de escritorio innecesario.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- SPECS -->
+  <section id="specs">
+    <p class="section-label reveal">// 03 - Especificaciones</p>
+    <h2 class="section-title reveal">Detalles técnicos</h2>
+    <div class="section-divider reveal"></div>
+    <div class="reveal">
+      <table class="specs-table">
+        <tr><td>Base</td><td>Arch Linux (rolling release)</td></tr>
+        <tr><td>Kernel</td><td><span class="badge-green">linux-hardened</span></td></tr>
+        <tr><td>LSM</td><td>AppArmor / SELinux / TOMOYO / Yama</td></tr>
+        <tr><td>AppArmor perfiles</td><td>162 en enforce mode</td></tr>
+        <tr><td>Firewall</td><td>nftables</td></tr>
+        <tr><td>Auditoria</td><td>auditd / OpenSCAP / Lynis ~79</td></tr>
+        <tr><td>Anti-malware</td><td>ClamAV / rkhunter / chkrootkit / AIDE</td></tr>
+        <tr><td>Autenticacion</td><td>fail2ban / PAM hardening</td></tr>
+        <tr><td>Interfaz</td><td>TTY-only (sin entorno grafico)</td></tr>
+        <tr><td>RAM idle</td><td>~430 MB</td></tr>
+        <tr><td>Licencia</td><td>GPL</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <div class="download-wrap" id="download">
+    <div class="download-card reveal">
+      <h2>Descargar ArchPynux</h2>
+      <p>Accede al repositorio oficial, descarga el proyecto y consulta el manual de instalación completo en GitHub.</p>
+      <div class="download-btns">
+        <a class="btn btn-primary" href="https://github.com/UnixPython/ArchPynux" target="_blank">
+          [Download] GitHub
+        </a>
+        <a class="btn btn-outline" href="https://github.com/UnixPython/ArchPynux/wiki" target="_blank">
+          Manual de instalacion
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="contact-wrap" id="contact">
+    <p class="section-label reveal">// 04 - Contacto</p>
+    <h2 class="section-title reveal">Preguntas o soporte?</h2>
+    <p class="reveal" style="color: var(--muted); font-size: 0.85rem; margin-top: 12px;">
+      Puedes abrir un issue en GitHub o contactar directamente por WhatsApp.
+    </p>
+    <div class="contact-info reveal">
+      <span class="contact-icon">[TEL]</span>
+      <div>
+        <div class="contact-number">+51 983 116 295</div>
+        <div class="contact-hint">WhatsApp - Soporte y consultas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>ArchPynux</span> &nbsp;-&nbsp; GPL License &nbsp;-&nbsp;
+    Built with love from <span>Peru</span> &nbsp;-&nbsp;
+    <a href="https://github.com/UnixPython/ArchPynux" target="_blank" style="color: var(--muted); text-decoration:none;">github.com/UnixPython/ArchPynux</a>
+  </footer>
+
+  <script>
+    // ── TYPING ANIMATION ──
+    const lines = [
+      'linux-hardened + AppArmor + nftables',
+      'Lynis Score: 79 / 100',
+      '162 profiles in enforce mode',
+      'Secure by default. Not broken.',
+    ];
+    let li = 0, ci = 0, deleting = false;
+    const el = document.getElementById('typing-line');
+
+    function type() {
+      const line = lines[li];
+      if (!deleting) {
+        ci++;
+        el.innerHTML = line.slice(0, ci) + '<span class="cursor"></span>';
+        if (ci === line.length) { deleting = true; setTimeout(type, 2000); return; }
+        setTimeout(type, 45);
+      } else {
+        ci--;
+        el.innerHTML = line.slice(0, ci) + '<span class="cursor"></span>';
+        if (ci === 0) { deleting = false; li = (li + 1) % lines.length; setTimeout(type, 400); return; }
+        setTimeout(type, 22);
+      }
+    }
+    type();
+
+    // ── SCROLL REVEAL ──
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
