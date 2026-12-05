@@ -1,0 +1,62 @@
+#!/bin/bash
+
+# Comprobar si se ejecuta con privilegios de root
+if [ "$EUID" -ne 0 ]; then
+  echo "[-] Este script debe ejecutarse como root o con sudo."
+  exit 1
+fi
+
+echo "[+] Sincronizando repositorios y preparando la instalación..."
+
+# Lista de paquetes a instalar
+PAQUETES=(
+  acct acct-debug acl aide aide-debug apparmor arch-audit archlinux-keyring attr audit 
+  autoconf automake base base-devel bash binutils bison boost-libs brotli bzip2 
+  ca-certificates ca-certificates-mozilla ca-certificates-utils chkrootkit clamav 
+  cmake coreutils cpio cppdap cracklib cryptsetup curl db5.3 dbus dbus-broker 
+  dbus-broker-units dbus-units debugedit device-mapper diffutils dosfstools duf 
+  duktape e2fsprogs elfutils ex-vi-compat expat fail2ban fakeroot fd file 
+  filesystem findutils flex fuse-common fuse2 gawk gc gcc gcc-libs gdb 
+  gdb-common gdbm gettext glib2 glibc gmp gnulib-l10n gnupg gnutls go gpgme 
+  gpm grep groff grub guile gzip hicolor-icon-theme hwdata iana-etc icu 
+  iproute2 iptables iputils jansson jemalloc jitterentropy json-c jsoncpp kbd 
+  keyutils kmod krb5 leancrypto less libarchive libasan libassuan libatomic 
+  libbpf libcap libcap-ng libdaemon libelf libevent libffi libgcc libgcrypt 
+  libgfortran libgomp libgpg-error libhwasan libidn2 libisl libksba libldap 
+  liblsan libmakepkg-dropins libmilter libmm-glib libmnl libmpc libmspack 
+  libndp libnetfilter_conntrack libnewt libnfnetlink libnftnl libnghttp2 
+  libnghttp3 libngtcp2 libnl libnm libnsl libntfs-3g libobjc libp11 libp11-kit 
+  libpcap libpgm libpipeline libpsl libpwquality libqb libquadmath libsasl 
+  libseccomp libsecret libsodium libssh2 libstdc++ libsysprof-capture libtasn1 
+  libteam libtirpc libtool libtsan libubsan libunistring libusb libutempter 
+  libuv libverto libxcrypt libxml2 licenses linux-api-headers linux-firmware 
+  linux-firmware-amd linux-firmware-amdgpu linux-firmware-atheros linux-firmware-broadcom 
+  linux-firmware-cirrus linux-firmware-intel linux-firmware-mediatek linux-firmware-nvidia 
+  linux-firmware-other linux-firmware-radeon linux-firmware-realtek linux-firmware-ti 
+  linux-firmware-whence linux-hardened linux-hardened-headers lm_sensors lmdb 
+  lsof luajit lynis lz4 m4 make man-db mkinitcpio mkinitcpio-busybox 
+  mobile-broadband-provider-info mpdecimal mpfr nano ncdu ncurses nettle nettle3 
+  networkmanager nftables npth nspr nss ntfs-3g openssl openssl-3 p11-kit pacman 
+  pacman-contrib pacman-mirrorlist pahole pam pambase patch pciutils pcre pcre2 
+  pcsclite perl perl-error perl-mailtools perl-timedate pinentry pkgconf polkit 
+  popt procps-ng psmisc python python-argcomplete python-attrs python-autocommand 
+  python-beautifulsoup4 python-cffi python-click python-colorama python-cryptography 
+  python-distlib python-distro python-filelock python-greenlet python-jaraco.collections 
+  python-jaraco.context python-jaraco.functools python-jaraco.text python-legacy-cgi 
+  python-more-itertools python-msgpack python-packaging python-pip python-pipx 
+  python-pkg_resources python-platformdirs python-pycparser python-pyinotify 
+  python-pynvim python-python-discovery python-setuptools python-soupsieve 
+  python-systemd python-typing_extensions python-userpath python-virtualenv 
+  python-wheel readline rhash rkhunter rng-tools rsync rtl-sdr sed shadow 
+  simdjson slang source-highlight sqlite sudo sysfsutils sysstat systemd 
+  systemd-libs systemd-sysvcompat tar tcpdump texinfo thc-secure-delete tmux 
+  tpm2-tss tzdata unzip util-linux util-linux-libs vim vim-runtime wget 
+  which whois wpa_supplicant xxhash xz yay yay-debug zeromq zlib zlib-ng zstd
+)
+
+# Instalación mediante pacman
+pacman -S --needed "${PAQUETES[@]}"
+
+yay -S sdmem
+
+echo "[+] ¡Instalación y actualización finalizadas con éxito!"
